@@ -160,5 +160,17 @@
   "action": "BUY",
   "stock": "MKC",
   "price": 49.08
+ },
+ {
+  "date": "2026-12-14",
+  "action": "SELL",
+  "stock": "MKC",
+  "price": 48.32
+ },
+ {
+  "date": "2026-12-14",
+  "action": "BUY",
+  "stock": "ACN",
+  "price": 237.14
  }
 ]
