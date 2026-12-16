@@ -172,5 +172,11 @@
   "action": "BUY",
   "stock": "ACN",
   "price": 237.14
+ },
+ {
+  "date": "2026-12-15",
+  "action": "SELL",
+  "stock": "ACN",
+  "price": 227.78
  }
 ]
