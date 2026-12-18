@@ -469,6 +469,9 @@ function countUp(el, to) {
   requestAnimationFrame(tick);
 }
 
+// The day the strategy changed: a dotted line on the chart. null draws nothing.
+const PIVOT = "2026-12-18";
+
 let playing = null;
 
 function draw(upto) {
@@ -519,6 +522,9 @@ function draw(upto) {
     if (a >= 0 && a <= n) marks.push(`<circle cx="${x(a)}" cy="${y(c[a].t)}" r="4.5" fill="var(--trader)" stroke="var(--surface)" stroke-width="2"><title>Bought ${esc(t.ticker)}</title></circle>`);
     if (b >= 0 && b <= n) marks.push(`<circle cx="${x(b)}" cy="${y(c[b].t)}" r="4.5" fill="var(--surface)" stroke="var(--trader)" stroke-width="2"><title>Sold ${esc(t.ticker)} (${esc(t.exit_reason)})</title></circle>`);
   });
+  const pv = PIVOT ? c.findIndex(p => p.d >= PIVOT) : -1;
+  if (pv >= 0 && pv <= n) marks.push(`<line x1="${x(pv)}" x2="${x(pv)}" y1="${P.t}" y2="${H - P.b}" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="2 4"/>
+     <text x="${x(pv) + 6}" y="${P.t + 10}" fill="var(--ink-3)" font-size="12">strategy pivot</text>`);
   svg.insertAdjacentHTML("beforeend", marks.join(""));
   svg.insertAdjacentHTML("beforeend",
     `${upto == null && !DEMO && !REDUCED ? `<circle cx="${x(n)}" cy="${y(c[n].t)}" r="5" fill="none" stroke="var(--trader)" stroke-width="2">
@@ -565,10 +571,18 @@ function play() {
 
 const ENDED = {switch: "Switched to something better", stop: "Cut the loss", target: "Hit its target", invalidation: "Reason to own it went away"};
 
+// The last CALLS calls, each with all its stocks. A call is the stocks called on one day.
+const CALLS = 4;
+
 function cards() {
-  const t = DATA.trades.slice().reverse();
+  const days = [...new Set(DATA.trades.map(tr => tr.date))].sort().reverse().slice(0, CALLS);
+  const t = DATA.trades.filter(tr => days.includes(tr.date))
+    .sort((a, b) => b.date.localeCompare(a.date) || (a.rank ?? 99) - (b.rank ?? 99));
   if (!t.length) { $("cards").innerHTML = `<div class="card muted" style="grid-column:1/-1; text-align:center; padding:28px">The first card appears with the first call.</div>`; return; }
-  $("cards").innerHTML = t.map(tr => {
+  const count = d => t.filter(x => x.date === d).length;
+  $("cards").innerHTML = t.map((tr, i) => {
+    const head = i && t[i - 1].date === tr.date ? "" :
+      `<div class="muted" style="grid-column:1/-1; margin-top:${i ? 10 : 0}px">Call of ${fmtDate(tr.date)} · ${count(tr.date)} stock${count(tr.date) > 1 ? "s" : ""}</div>`;
     const r = tr.return_pct, cls = r == null ? "" : (r >= 0 ? "up" : "down");
     const funnel = (tr.funnel || "").split("->").map(s => s.trim());
     const range = (tr.target ?? tr.stop) - tr.stop, now = tr.exit ?? tr.fill ?? tr.stop;
@@ -578,7 +592,7 @@ function cards() {
       : `Still holding · expected to play out in ~${Math.round(tr.d_eff)} trading days`;
     const gap = tr.exit_price_date && tr.exit_date && tr.exit_price_date !== tr.exit_date
       ? ` · priced at the last available close (${fmtDate(tr.exit_price_date)}) because the price feed stopped` : "";
-    return `<div class="card tcard" id="call-${esc(tr.date)}">
+    return head + `<div class="card tcard" id="call-${esc(tr.date)}-${esc(tr.ticker)}">
       <div class="top"><div><div class="tk">${esc(tr.ticker)}</div>${tr.name ? `<div class="muted">${esc(tr.name)}</div>` : ""}<div class="when">Called ${fmtDate(tr.date)}${tr.replaces ? " · replaced " + esc(tr.replaces.split(":").pop()) : ""}</div></div>
         <div class="ret ${cls}">${r == null ? (DEMO ? "open" : '<span class="live"></span>open') : pct(r)}</div></div>
       ${tr.edge == null ? "" : `<div class="knew">
