@@ -527,7 +527,7 @@ function draw(upto) {
     if (pv < 0 || pv > n) return;
     const left = x(pv) > P.l + (W - P.l - P.r) * 0.7;
     marks.push(`<line x1="${x(pv)}" x2="${x(pv)}" y1="${P.t}" y2="${H - P.b}" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="2 4"/>
-     <text x="${x(pv) + (left ? -6 : 6)}" y="${P.t + 10 + 15 * k}"${left ? ' text-anchor="end"' : ""} fill="var(--ink-3)" font-size="12">strategy pivot</text>`);
+     <text x="${x(pv) + (left ? -6 : 6)}" y="${P.t + 10 + 15 * k}"${left ? ' text-anchor="end"' : ""} fill="var(--ink-3)" font-size="12">new strategy</text>`);
   });
   svg.insertAdjacentHTML("beforeend", marks.join(""));
   svg.insertAdjacentHTML("beforeend",
