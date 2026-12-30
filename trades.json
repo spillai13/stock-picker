@@ -178,5 +178,11 @@
   "action": "SELL",
   "stock": "ACN",
   "price": 227.78
+ },
+ {
+  "date": "2026-12-30",
+  "action": "BUY",
+  "stock": "PWR",
+  "price": 664.3
  }
 ]
